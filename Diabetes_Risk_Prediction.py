@@ -17,24 +17,17 @@ from sklearn.metrics import (
     f1_score, confusion_matrix, classification_report
 )
 
-# -----------------------------
-# 1. Load Dataset
-# -----------------------------
-# Put diabetes.csv in the same folder as this Python file.
-df = pd.read_csv("diabetes.csv")
+df = pd.read_csv("data/diabetes.csv")
 
 print("Dataset Shape:", df.shape)
 print(df.head())
 print("\nMissing values:")
 print(df.isnull().sum())
 
-# -----------------------------
-# 2. Data Preprocessing
-# -----------------------------
 X = df.drop("Outcome", axis=1)
 y = df["Outcome"]
 
-# In this dataset, zero values in these columns represent missing measurements.
+
 zero_missing_cols = [
     "Glucose", "BloodPressure",
     "SkinThickness", "Insulin", "BMI"
@@ -44,13 +37,10 @@ for col in zero_missing_cols:
     if col in X.columns:
         X[col] = X[col].replace(0, np.nan)
 
-# Replace missing values with median
+
 imputer = SimpleImputer(strategy="median")
 X = pd.DataFrame(imputer.fit_transform(X), columns=X.columns)
 
-# -----------------------------
-# 3. Exploratory Data Analysis
-# -----------------------------
 plt.figure(figsize=(6, 4))
 sns.countplot(x=y)
 plt.title("Diabetes Outcome Distribution")
@@ -71,9 +61,6 @@ plt.xlabel("Outcome")
 plt.ylabel("Glucose")
 plt.show()
 
-# -----------------------------
-# 4. Train-Test Split
-# -----------------------------
 X_train, X_test, y_train, y_test = train_test_split(
     X, y,
     test_size=0.30,
@@ -81,14 +68,10 @@ X_train, X_test, y_train, y_test = train_test_split(
     stratify=y
 )
 
-# Feature scaling
 scaler = StandardScaler()
 X_train_scaled = scaler.fit_transform(X_train)
 X_test_scaled = scaler.transform(X_test)
 
-# -----------------------------
-# 5. Train Models
-# -----------------------------
 models = {
     "KNN": KNeighborsClassifier(n_neighbors=7),
     "Logistic Regression": LogisticRegression(max_iter=1000, random_state=42),
@@ -111,9 +94,6 @@ for name, model in models.items():
 
     trained_models[name] = model
 
-# -----------------------------
-# 6. Model Comparison
-# -----------------------------
 results_df = pd.DataFrame(results).T
 print("\nModel Performance:")
 print(results_df.round(4))
@@ -127,15 +107,12 @@ plt.legend(loc="lower right")
 plt.tight_layout()
 plt.show()
 
-# Select best model using F1-score
+
 best_model_name = results_df["F1-Score"].idxmax()
 best_model = trained_models[best_model_name]
 
 print("\nBest Model:", best_model_name)
 
-# -----------------------------
-# 7. Confusion Matrix
-# -----------------------------
 best_predictions = best_model.predict(X_test_scaled)
 
 cm = confusion_matrix(y_test, best_predictions)
@@ -162,9 +139,6 @@ print(classification_report(
     zero_division=0
 ))
 
-# -----------------------------
-# 8. Predict a New Patient
-# -----------------------------
 new_patient = pd.DataFrame([{
     "Pregnancies": 2,
     "Glucose": 130,
